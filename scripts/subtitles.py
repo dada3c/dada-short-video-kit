@@ -107,11 +107,12 @@ def main():
     ap.add_argument("code")
     ap.add_argument("--landscape", action="store_true")
     ap.add_argument("--no-burn", action="store_true")
+    ap.add_argument("--out-suffix", default="", help="讀 projects/<代號><後綴>/，配合 assemble.py 的同名參數")
     a = ap.parse_args()
     portrait = not a.landscape
 
     src = os.path.join(ROOT, "assets", a.code)
-    proj = os.path.join(ROOT, "projects", a.code)
+    proj = os.path.join(ROOT, "projects", a.code + a.out_suffix)
     tmp = os.path.join(proj, "temp")
     narr = json.load(open(os.path.join(src, "narration.json"), encoding="utf-8"))
     clips = sorted(glob.glob(os.path.join(tmp, "clip_*.mp4")))

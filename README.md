@@ -69,3 +69,10 @@ python3 scripts/gate.py     我的第一支 render    # 交片前再檢查一次
 ## 素材規格
 
 看 [`assets/README.md`](./assets/README.md)（含可以直接複製的生圖提示詞範本）。
+
+## 想先跑跑看？
+
+包裡附了兩個現成的專案，不用準備任何素材：
+
+- [`assets/範例/`](./assets/範例/README.md) — 完整的六頁素材，直接跑就有成品
+- [`assets/範例_故意做壞/`](./assets/範例_故意做壞/README.md) — 故意做壞的專案，跑 `gate.py plan` 看它擋下什麼

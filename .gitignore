@@ -5,19 +5,27 @@ __pycache__/
 # 影片與中間產物太大，不進 git
 projects/**
 !projects/.gitkeep
-*.mp4
-*.mov
-*.wav
-*.mp3
-*.m4a
-*.aiff
 
 # 你自己的素材不進 git（每個人的都不一樣）
 assets/*/
 !assets/README.md
-!assets/範例/
 
-# 測試用
-assets/_test/
-assets/_demo/
-assets/_gatetest/
+# ---- 例外：兩個附在包裡的教學專案 ----
+# 只收「原始素材」；去背圖、整音檔這些衍生物讓使用者自己跑出來
+!assets/範例/
+!assets/範例/README.md
+!assets/範例/narration.json
+!assets/範例/[0-9][0-9]_bg.jpg
+!assets/範例/[0-9][0-9]_fg.jpg
+!assets/範例/audio/
+!assets/範例/audio/slide_[0-9][0-9].m4a
+
+!assets/範例_故意做壞/
+!assets/範例_故意做壞/README.md
+!assets/範例_故意做壞/narration.json
+!assets/範例_故意做壞/[0-9][0-9]_bg.jpg
+
+# 範例包裡的衍生檔不收（跑過一次就會生出來，收進去反而讓人以為不用跑）
+assets/範例/*_fg_cut.png
+assets/範例/audio/*.aiff
+assets/範例/audio/*.ready.mp3

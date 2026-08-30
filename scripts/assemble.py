@@ -25,6 +25,7 @@ FPS = 30
 FADE = 0.4
 BG_ZOOM = 0.06      # 背景在整段內推近 6%
 FG_BREATH = 0.02    # 主角呼吸 ±2%
+FG_FLOAT = 10       # 主角上下浮動的像素
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def run(cmd):
@@ -46,25 +47,26 @@ def find(base, names):
                 return p
     return None
 
-def build_clip(bg, fg, audio, out, W, H, seconds):
+def build_clip(bg, fg, audio, out, W, H, seconds, bg_zoom=BG_ZOOM,
+               fg_breath=FG_BREATH, fg_float=FG_FLOAT):
     """一頁：背景推近 ＋ 主角呼吸浮動 ＋ 淡入淡出。"""
     d = seconds
     fade_out_at = max(0.0, d - FADE)
     # 背景：先鋪滿畫布，再逐格放大＋水平漂移後置中裁切
     bg_chain = (
         f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-        f"scale=w='trunc({W}*(1+{BG_ZOOM}*t/{d:.3f})/2)*2':h=-2:eval=frame,"
+        f"scale=w='trunc({W}*(1+{bg_zoom}*t/{d:.3f})/2)*2':h=-2:eval=frame,"
         f"crop={W}:{H}:x='(iw-{W})/2+18*sin(2*PI*t/{max(6.0, d*2):.2f})':y='(ih-{H})/2'"
     )
     if fg and os.path.exists(fg):
         fw = int(W * (0.78 if H > W else 0.42))          # 主角佔畫面寬度
         fg_chain = (
             f"format=rgba,scale={fw}:-2,"
-            f"scale=w='trunc({fw}*(1+{FG_BREATH}*sin(2*PI*t/6))/2)*2':h=-2:eval=frame"
+            f"scale=w='trunc({fw}*(1+{fg_breath}*sin(2*PI*t/6))/2)*2':h=-2:eval=frame"
         )
         filt = (
             f"[0:v]{bg_chain}[bg];[1:v]{fg_chain}[fg];"
-            f"[bg][fg]overlay=x='(W-w)/2+6*sin(2*PI*t/9)':y='(H-h)/2+10*sin(2*PI*t/5)':format=auto,"
+            f"[bg][fg]overlay=x='(W-w)/2+{fg_float*0.6:.1f}*sin(2*PI*t/9)':y='(H-h)/2+{fg_float}*sin(2*PI*t/5)':format=auto,"
             f"fade=t=in:st=0:d={FADE},fade=t=out:st={fade_out_at:.3f}:d={FADE},format=yuv420p[v]"
         )
         inputs = ["-loop", "1", "-i", bg, "-loop", "1", "-i", fg, "-i", audio]
@@ -83,13 +85,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("code", help="專案代號（assets/ 底下的資料夾名）")
     ap.add_argument("--landscape", action="store_true", help="橫式 1920x1080（預設直式 1080x1920）")
+    ap.add_argument("--bg-zoom", type=float, default=BG_ZOOM, help=f"背景推近幅度，預設 {BG_ZOOM}")
+    ap.add_argument("--fg-breath", type=float, default=FG_BREATH, help=f"主角呼吸幅度，預設 {FG_BREATH}")
+    ap.add_argument("--fg-float", type=float, default=FG_FLOAT, help=f"主角浮動像素，預設 {FG_FLOAT}")
+    ap.add_argument("--out-suffix", default="", help="輸出到 projects/<代號><後綴>/，用來做同素材的對照版")
     a = ap.parse_args()
     W, H = (1920, 1080) if a.landscape else (1080, 1920)
 
     src = os.path.join(ROOT, "assets", a.code)
     if not os.path.isdir(src):
         sys.exit(f"找不到素材資料夾：{src}")
-    proj = os.path.join(ROOT, "projects", a.code)
+    proj = os.path.join(ROOT, "projects", a.code + a.out_suffix)
     tmp = os.path.join(proj, "temp")
     os.makedirs(tmp, exist_ok=True)
 
@@ -106,7 +112,7 @@ def main():
             sys.exit(f"找不到 assets/{a.code}/audio/slide_{nn}.*（你自己錄的第 {i} 段旁白）")
         d = dur(audio)
         clip = os.path.join(tmp, f"clip_{nn}.mp4")
-        build_clip(bg, fg, audio, clip, W, H, d)
+        build_clip(bg, fg, audio, clip, W, H, d, a.bg_zoom, a.fg_breath, a.fg_float)
         clips.append(clip)
         print(f"[{nn}] {d:5.2f}s  背景 {os.path.basename(bg)}"
               + (f" ＋主角 {os.path.basename(fg)}" if fg else "  （沒有去背主角，只有背景在動）"))

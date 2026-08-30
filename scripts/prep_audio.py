@@ -30,14 +30,23 @@ def main():
     if not os.path.isdir(adir):
         sys.exit(f"找不到 {adir}／請把錄好的旁白放這裡，檔名 slide_01.m4a、slide_02.m4a…")
 
-    srcs = []
+    # 同一段可能有好幾種格式（例如 slide_01.aiff 跟 slide_01.m4a 並存）。
+    # 依副檔名優先序挑一個就好，不然兩個都處理、後蓋前，結果會取決於檔名排序。
+    PRIORITY = [".m4a", ".mp3", ".wav", ".aiff", ".aif", ".caf", ".aac"]
+    by_seg = {}
     for f in sorted(os.listdir(adir)):
         base, ext = os.path.splitext(f)
-        if base.startswith("slide_") and not base.endswith(".ready") and ext.lower() in (
-                ".m4a", ".mp3", ".wav", ".aiff", ".aif", ".caf", ".aac"):
-            srcs.append(os.path.join(adir, f))
-    if not srcs:
+        if base.startswith("slide_") and not base.endswith(".ready") and ext.lower() in PRIORITY:
+            by_seg.setdefault(base.replace("slide_", ""), []).append(f)
+    if not by_seg:
         sys.exit(f"{adir} 裡沒有 slide_NN.* 的錄音檔")
+
+    srcs = []
+    for nn in sorted(by_seg):
+        cands = sorted(by_seg[nn], key=lambda f: PRIORITY.index(os.path.splitext(f)[1].lower()))
+        if len(cands) > 1:
+            print(f"  提醒 slide_{nn} 有 {len(cands)} 種格式（{', '.join(cands)}），採用 {cands[0]}")
+        srcs.append(os.path.join(adir, cands[0]))
 
     for s in srcs:
         nn = os.path.basename(s).split(".")[0].replace("slide_", "")

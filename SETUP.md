@@ -70,6 +70,9 @@ python3 scripts/doctor.py --warmup
 
 完整的素材規格與可直接複製的生圖提示詞 → [`assets/README.md`](./assets/README.md)
 
+> **完全不想準備素材、只想先看它怎麼跑？** 包裡附了現成的 `assets/範例/`，
+> 把下面第 5 節的指令裡「我的第一支」換成「範例」就可以直接跑。
+>
 > 沒空錄音想先跑通？Mac 內建語音先頂著：
 > `say -v Meijia "第一段旁白" -o assets/<專案代號>/audio/slide_01.aiff`
 
@@ -77,12 +80,18 @@ python3 scripts/doctor.py --warmup
 
 ## 4. 你可以調的參數
 
-| 想改什麼 | 改哪 | 預設 |
+| 想改什麼 | 怎麼改 | 預設 |
 |---|---|---|
-| 背景推近的幅度 | `scripts/assemble.py` 的 `BG_ZOOM` | 0.06（整段推近 6%）|
-| 主角呼吸幅度 | `scripts/assemble.py` 的 `FG_BREATH` | 0.02（±2%）|
-| 主角佔畫面寬度 | `scripts/assemble.py` 的 `0.78` | 直式 78%、橫式 42% |
-| 頁間淡入淡出 | `scripts/assemble.py` 的 `FADE` | 0.4 秒 |
+| 背景推近的幅度 | `assemble.py --bg-zoom 0.12` | 0.06（整段推近 6%）|
+| 主角呼吸幅度 | `assemble.py --fg-breath 0.05` | 0.02（±2%）|
+| 主角上下浮動 | `assemble.py --fg-float 30` | 10 像素 |
+| 同素材做對照版 | `assemble.py --out-suffix _強調版`（`subtitles.py` 帶同一個參數）| 無 |
+| 主角佔畫面寬度 | 改 `scripts/assemble.py` 裡的 `0.78` | 直式 78%、橫式 42% |
+| 頁間淡入淡出 | 改 `scripts/assemble.py` 的 `FADE` | 0.4 秒 |
+
+> 動態幅度預設值是「發到社群剛好、不暈」的設定。
+> 要投影給一整間教室看、後排也要看得出差別，可以臨時拉大：
+> `--bg-zoom 0.12 --fg-breath 0.05 --fg-float 30`
 | 字幕一行最多幾字 | `scripts/subtitles.py` 的 `MAXW` | 16 個全形字 |
 | 字幕高度 | `scripts/subtitles.py` 的 `mv` | 直式 115（約畫面 60% 高）|
 | 封面停留秒數 | `cover.py --hold` | 0.6 秒 |
