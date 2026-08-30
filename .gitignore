@@ -1,0 +1,23 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# 影片與中間產物太大，不進 git
+projects/**
+!projects/.gitkeep
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.m4a
+*.aiff
+
+# 你自己的素材不進 git（每個人的都不一樣）
+assets/*/
+!assets/README.md
+!assets/範例/
+
+# 測試用
+assets/_test/
+assets/_demo/
+assets/_gatetest/
