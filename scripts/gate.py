@@ -29,7 +29,10 @@ def gate_plan(code):
         return [f"缺 {npath}（旁白稿，一段一字串的陣列）"], []
     narr = json.load(open(npath, encoding="utf-8"))
     bgs = sorted(glob.glob(os.path.join(src, "[0-9][0-9]_bg.*")))
-    auds = [f for f in glob.glob(os.path.join(src, "audio", "slide_*")) if ".ready." not in f]
+    # 用「段號」去重，不是數檔案——同一段可能有 slide_01.m4a 跟 slide_01.aiff 兩種格式，
+    # 數檔案會誤判成段數不一致（2026-08-31 實跑抓到）
+    auds = {os.path.basename(f).split(".")[0]
+            for f in glob.glob(os.path.join(src, "audio", "slide_*")) if ".ready." not in f}
 
     # G-1 段數三方一致 —— 不一致的話第 2 頁之後全部音畫錯位
     if len(narr) != len(bgs):
